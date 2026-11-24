@@ -167,8 +167,9 @@ int resend_last_packet(void) {
  */
 static int send_packet_real(const void *packet, size_t len, int use_timer) {
 	int ret_val = 0;
-
-	if(pcap_inject(get_handle(), packet, len) == len)
+	/* the handle is NULL while pcap_sleep() has it closed (e.g. Ctrl-C during the sleep) */
+	pcap_t *handle = get_handle();
+	if(handle && pcap_inject(handle, packet, len) == len)
 	{
 		ret_val = 1;
 	}
