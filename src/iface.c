@@ -206,13 +206,15 @@ int change_channel(int channel)
 	NLA_PUT_U32(mesg, NL80211_ATTR_IFINDEX, if_nametoindex(get_iface()));
 	NLA_PUT_U32(mesg, NL80211_ATTR_WIPHY_FREQ, freq);
 
-	/* Finally send it and receive the amount of bytes sent. */
-	int ret = nl_send_auto_complete(sckt, mesg);
-
-	ret_val = 1;
+	/* Send it and wait for the kernel to acknowledge the change. */
+	if(nl_send_auto_complete(sckt, mesg) >= 0 && nl_wait_for_ack(sckt) >= 0) {
+		set_channel(channel);
+		ret_val = 1;
+	}
 
 nla_put_failure:
 	nlmsg_free(mesg);
+	nl_socket_free(sckt);
 
 	return ret_val;
 }
